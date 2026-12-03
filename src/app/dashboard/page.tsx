@@ -42,6 +42,7 @@ function DashboardContent() {
       includeNote: false,
       poNumber: "",
       terbilang: "",
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -246,6 +247,7 @@ function DashboardContent() {
       includeNote: true,
       poNumber: "",
       terbilang: "",
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -405,6 +407,7 @@ function DashboardContent() {
       includeNote: true,
       poNumber: "",
       terbilang: "",
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -499,6 +502,7 @@ function DashboardContent() {
       includeNote: true,
       poNumber: "",
       terbilang: "",
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -629,6 +633,7 @@ function DashboardContent() {
       includeBriAccount: true,
       poNumber: "",
       terbilang: "",
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -660,6 +665,96 @@ function DashboardContent() {
       ],
     });
     setExpandedItems({ 0: true });
+    setRenderKey((k) => k + 1);
+  };
+
+  const loadSampleWetScrubberEesp = () => {
+    form.reset({
+      docType: "PENAWARAN",
+      docNumber: "STS/SPH/SSG/02/12/26",
+      date: "02 Desember 2026",
+      clientName: "PT. Eco Energi Solusindo Persada",
+      clientAddress: "Ruko River View, Jl. Basudewo No.1, Bulustalan,\nKec. Semarang Sel., Kota Semarang, Jawa Tengah 50245",
+      titleQuotation: "Pembuatan Baru Casing Wet Scrubber",
+      clientAttn: "Bp. Hadi",
+      clientPhone: "-",
+      clientEmail: "-",
+      clientCc: "Pimpinan",
+      leadTime: "30 Hari",
+      paymentTerms: "40% DP, 60% setelah selesai pekerjaan",
+      note: "- Pompa, Bak water circulated & pipa join oleh pihak PT. EESP\n- Delivery oleh pihak PT. EESP",
+      nonPpn: true,
+      includeBriAccount: false,
+      includeLeadTime: true,
+      includeNote: true,
+      poNumber: "",
+      terbilang: "Seratus Delapan Puluh Lima Juta Rupiah",
+      pph23: 0,
+      downPayment: 0,
+      remainingPayment: 0,
+      baType: "PENYELESAIAN",
+      baCompletionDate: "",
+      baDpPercent: "",
+      baPoDate: "",
+      baDateSpellout: "",
+      totalAmount: 185000000,
+      items: [
+        {
+          itemNo: "1",
+          description: "WET SCRUBBER",
+          specification: "",
+          qty: "1 Unit",
+          unitPrice: 160000000,
+          subTotal: 160000000,
+          subComponents: [
+            {
+              name: "Dimension",
+              qty: "",
+              specs: [
+                { label: "Dimension", value: "Φ 1600 x H. 6000 mm" },
+              ],
+            },
+            {
+              name: "Material & Construction",
+              qty: "",
+              specs: [
+                { label: "Casing / Shell", value: "Mild Steel 6 mm" },
+                { label: "Frame Kaki Scrubber", value: "UNP 140" },
+                { label: "Deck / Catwalk", value: "UNP 100, Plat Bordes 3 mm" },
+                { label: "Handrail", value: "Pipa Handrail 1\" & 3/4\"" },
+              ],
+            },
+            {
+              name: "Media Scrubber",
+              qty: "",
+              specs: [
+                { label: "Packing Media", value: "Tellerette Packing" },
+                { label: "Mist Eliminator", value: "Demister Pad" },
+              ],
+            },
+          ],
+        },
+        {
+          itemNo: "2",
+          description: "DUCTING JOIN SCRUBBER TO FAN",
+          specification: "",
+          qty: "1 Lot",
+          unitPrice: 25000000,
+          subTotal: 25000000,
+          subComponents: [
+            {
+              name: "Spesifikasi",
+              qty: "",
+              specs: [
+                { label: "Dimension", value: "Φ 400 x 6000 x 3 mm" },
+                { label: "Material", value: "Mild Steel" },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    setExpandedItems({ 0: true, 1: true });
     setRenderKey((k) => k + 1);
   };
 
@@ -695,6 +790,7 @@ function DashboardContent() {
       includeBriAccount: false,
       includeLeadTime: false,
       includeNote: false,
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -775,6 +871,7 @@ function DashboardContent() {
       includeBriAccount: false,
       includeLeadTime: false,
       includeNote: false,
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -791,6 +888,52 @@ function DashboardContent() {
           qty: "1.00 Set",
           unitPrice: 43000000,
           subTotal: 43000000,
+          subComponents: [],
+        },
+      ],
+    });
+    setExpandedItems({ 0: true });
+    setRenderKey((k) => k + 1);
+  };
+
+  const loadSampleInvoiceTigori = () => {
+    form.reset({
+      docType: "INVOICE",
+      docNumber: "037/STS/INV/XII/2026",
+      date: "01 Desember 2026",
+      clientName: "PT. Tigori Mitra Asasta",
+      clientAddress: "Ruko Metroboulevard Blok B No. 12B, Jl. Niaga Raya\nJababeka Pasirsari, Cikarang, Kab. Bekasi",
+      clientAttn: "Rahma",
+      clientPhone: "-",
+      clientEmail: "finance@tigori-asasta.co.id",
+      clientCc: "-",
+      poNumber: "TMA-PO26100003",
+      terbilang: "delapan juta delapan ratus dua puluh ribu rupiah",
+      titleQuotation: "Penyewaan Tempat Workshop (1 Bulan)",
+      leadTime: "1 Bulan",
+      paymentTerms: "-",
+      note: "Soft File Invoice dikirim ke email: finance@tigori-asasta.co.id",
+      nonPpn: true,
+      includeBriAccount: false,
+      includeLeadTime: false,
+      includeNote: false,
+      pph23: 180000,
+      downPayment: 0,
+      remainingPayment: 0,
+      baType: "PENYELESAIAN",
+      baCompletionDate: "",
+      baDpPercent: "",
+      baPoDate: "",
+      baDateSpellout: "",
+      totalAmount: 8820000,
+      items: [
+        {
+          itemNo: "1",
+          description: "Penyewaan Tempat Workshop (1 Bulan)",
+          specification: "",
+          qty: "1 Bulan",
+          unitPrice: 9000000,
+          subTotal: 9000000,
           subComponents: [],
         },
       ],
@@ -820,6 +963,7 @@ function DashboardContent() {
       includeNote: true,
       poNumber: "",
       terbilang: "Lima Juta Tujuh Ratus Lima Puluh Ribu Rupiah",
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -900,6 +1044,7 @@ function DashboardContent() {
       includeNote: true,
       poNumber: "",
       terbilang: "Lima Juta Rupiah",
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -954,6 +1099,7 @@ function DashboardContent() {
       includeNote: false,
       poNumber: "073/PO/PC/11112025",
       terbilang: "",
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       totalAmount: 136500000,
@@ -999,6 +1145,7 @@ function DashboardContent() {
       includeNote: false,
       poNumber: "200/PUR/V/2026",
       terbilang: "Dua Ratus Enam Puluh Juta Rupiah",
+      pph23: 0,
       downPayment: 260000000,
       remainingPayment: 390000000,
       totalAmount: 650000000,
@@ -1050,6 +1197,7 @@ function DashboardContent() {
 
       form.reset({
         clientAddress: '',
+        pph23: 0,
         baType: 'PENYELESAIAN',
         baCompletionDate: '',
         baDpPercent: '',
@@ -1117,6 +1265,15 @@ function DashboardContent() {
           <Button
             type="button"
             variant="outline"
+            onClick={loadSampleWetScrubberEesp}
+            className="flex items-center gap-2 border-indigo-300 bg-indigo-50/80 hover:bg-indigo-100/80 text-indigo-950 text-xs sm:text-sm font-semibold shadow-xs"
+          >
+            <Sparkles className="w-4 h-4 text-indigo-700" />
+            Load Coretan Wet Scrubber (PT. EESP)
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
             onClick={loadSampleGiacintaHandwrittenNote}
             className="flex items-center gap-2 border-purple-200 bg-purple-50/60 hover:bg-purple-100/60 text-purple-800 text-xs sm:text-sm font-medium"
           >
@@ -1149,6 +1306,15 @@ function DashboardContent() {
           >
             <ReceiptText className="w-4 h-4 text-emerald-700" />
             Load Invoice dari PO (PT. Shinanoa)
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={loadSampleInvoiceTigori}
+            className="flex items-center gap-2 border-emerald-500 bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-950 text-xs sm:text-sm font-semibold shadow-xs"
+          >
+            <ReceiptText className="w-4 h-4 text-emerald-700" />
+            Load Invoice dari PO (PT. Tigori)
           </Button>
           <Button
             type="button"
@@ -1331,6 +1497,15 @@ function DashboardContent() {
                       />
                     </div>
 
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold">Alamat Klien (Opsional - ditampilkan di bawah nama PT)</Label>
+                      <Input
+                        {...form.register("clientAddress")}
+                        placeholder="Kosongkan jika tidak perlu mencantumkan alamat"
+                        className="bg-white"
+                      />
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div className="space-y-1.5">
                         <Label className="text-xs font-semibold">Attn (Penerima)</Label>
@@ -1456,9 +1631,18 @@ function DashboardContent() {
                         className="bg-white"
                       />
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t">
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold">Down Payment / DP (Rp) - Opsional jika pembayaran bertahap</Label>
+                        <Label className="text-xs font-semibold">Potongan PPh 23 (Rp) - Opsional</Label>
+                        <Input
+                          type="number"
+                          {...form.register("pph23", { valueAsNumber: true })}
+                          placeholder="0 jika tanpa PPh 23"
+                          className="bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold">Down Payment / DP (Rp) - Opsional</Label>
                         <Input
                           type="number"
                           {...form.register("downPayment", { valueAsNumber: true })}
