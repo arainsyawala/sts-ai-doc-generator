@@ -214,7 +214,10 @@ export function DocumentWorkspace() {
       });
       return;
     }
-    const lines = text.split(/\r?\n/).map((l: string) => l.trim()).filter(Boolean);
+    const lines = text
+      .split(/\r?\n|;/)
+      .map((l: string) => l.trim())
+      .filter(Boolean);
     const subComponents: ExtractedDocument["items"][number]["subComponents"] = [];
     let currentComp = { name: "", qty: "", specs: [] as Array<{ label: string; value: string }> };
 
@@ -1276,7 +1279,7 @@ export function DocumentWorkspace() {
                               <div className="space-y-1.5">
                                 <div className="flex flex-wrap justify-between items-center gap-2">
                                   <Label className="text-xs font-semibold text-slate-700">
-                                    Spesifikasi Teks / Input Cepat (Format &quot;Label : Nilai&quot;)
+                                    Spesifikasi Teks / Input Cepat (Tekan Enter untuk ganti baris)
                                   </Label>
                                   <Button
                                     type="button"
@@ -1288,10 +1291,11 @@ export function DocumentWorkspace() {
                                     <Wand2 className="w-3.5 h-3.5" /> Konversi ke Baris Tabel
                                   </Button>
                                 </div>
-                                <Input
+                                <textarea
+                                  rows={4}
                                   {...form.register(`items.${index}.specification`)}
-                                  placeholder="Contoh: Type : NS-55A-70 atau paste teks spesifikasi di sini..."
-                                  className="h-8 text-xs bg-white"
+                                  placeholder={"Contoh (tekan Enter untuk ganti baris):\nDimension : Ø 400 x 6000 x 3 mm\nMaterial : Mild Steel"}
+                                  className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs leading-relaxed shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-y"
                                 />
                               </div>
 
@@ -1501,16 +1505,18 @@ export function DocumentWorkspace() {
 
                   <Button
                     type="submit"
-                    className="w-full text-base py-5 font-semibold bg-[#1f4e79] hover:bg-[#173d60] text-white shadow-sm"
+                    className="w-full h-auto min-h-12 whitespace-normal text-center text-sm sm:text-base py-3.5 px-4 leading-snug font-semibold bg-[#1f4e79] hover:bg-[#173d60] text-white shadow-sm"
                     disabled={isGenerating}
                   >
                     {isGenerating ? (
                       <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Menghasilkan PDF Format Resmi...
+                        <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 mr-2 shrink-0 animate-spin" />
+                        <span>Menghasilkan PDF Format Resmi...</span>
                       </>
                     ) : (
                       <>
-                        <FileText className="w-5 h-5 mr-2" /> Download PDF Resmi (Word Layout + Stempel STS)
+                        <FileText className="w-4 h-4 sm:w-5 sm:h-5 mr-2 shrink-0" />
+                        <span>Download PDF Resmi (Word Layout + Stempel STS)</span>
                       </>
                     )}
                   </Button>

@@ -156,7 +156,7 @@ CRITICAL RULES FOR EXTRACTION:
 2. ITEMS & EQUIPMENT EXTRACTION:
    - Separate 'description' and 'specification' accurately based on table columns:
      * 'description': Text in the DESCRIPTION column (e.g. "IMPELER / KIPAS" -> "Impeller / Kipas").
-     * 'specification': Text in the SPECIFICATION column (e.g. "TYPE SIROCO ∅ 630"). Do NOT concatenate specification into description!
+     * 'specification': Text in the SPECIFICATION column (e.g. "TYPE SIROCO ∅ 630"). If an item has multiple specification lines, separate them with newline characters (\n) instead of semicolons (;). Do NOT concatenate specification into description!
      * 'qty': Quantity for the item (e.g. "1 Unit", "1 Pcs", or "1 Set").
      * 'unitPrice': Unit price in Rupiah as a number (e.g. 5750000). If empty/blank, leave as 0.
      * 'subTotal': Subtotal in Rupiah as a number (e.g. 5750000). If empty/blank, leave as 0.

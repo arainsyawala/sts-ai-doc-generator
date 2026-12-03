@@ -212,7 +212,7 @@
         <tr>
           <td class="text-center text-bold">{{this.itemNo}}</td>
           <td class="text-bold">{{this.description}}</td>
-          <td>{{this.specification}}</td>
+          <td>{{{nl2br this.specification}}}</td>
           <td class="text-center">{{this.qty}}</td>
           <td class="text-right">{{#if this.unitPrice}}{{formatRupiah this.unitPrice}}{{/if}}</td>
           <td class="text-right text-bold">{{#if this.subTotal}}{{formatRupiah this.subTotal}}{{/if}}</td>

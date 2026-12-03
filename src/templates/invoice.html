@@ -252,7 +252,7 @@
         <td class="col-desc">
           <div class="desc-item-title">{{this.description}}</div>
           {{#if this.specification}}
-            <div class="desc-bullet">{{this.specification}}</div>
+            <div class="desc-bullet">{{{nl2br this.specification}}}</div>
           {{/if}}
           {{#if this.subComponents}}
             {{#each this.subComponents}}
