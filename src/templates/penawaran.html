@@ -125,9 +125,11 @@
       <td class="to-col">
         <table style="width: 100%; border-collapse: collapse;">
           <tr>
-            <td style="width: 55px; padding: 2px 0;">To</td>
-            <td style="width: 12px; padding: 2px 0;">:</td>
-            <td style="padding: 2px 0;">{{clientName}}</td>
+            <td style="width: 55px; padding: 2px 0; vertical-align: top;">To</td>
+            <td style="width: 12px; padding: 2px 0; vertical-align: top;">:</td>
+            <td style="padding: 2px 0;">
+              <strong>{{clientName}}</strong>{{#if clientAddress}}<br/>{{{nl2br clientAddress}}}{{/if}}
+            </td>
           </tr>
           <tr>
             <td style="padding: 2px 0;">Phone</td>
