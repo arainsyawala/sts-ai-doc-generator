@@ -5,19 +5,48 @@ import handlebars from 'handlebars';
 import puppeteer from 'puppeteer-core';
 import { ExtractedDocumentSchema } from '@/lib/schema';
 
-// Helper to locate Chrome / Edge executable for puppeteer-core locally on Windows
-function getChromeExecutablePath() {
+export const maxDuration = 60;
+
+// Helper to locate local Chrome / Edge executable for local dev (Windows / macOS)
+function getLocalChromeExecutablePath() {
+  if (process.env.CHROME_EXECUTABLE_PATH) {
+    // @ts-ignore
+    if (fs.existsSync(/*turbopackIgnore: true*/ process.env.CHROME_EXECUTABLE_PATH)) {
+      return process.env.CHROME_EXECUTABLE_PATH;
+    }
+  }
   const paths = [
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ];
   for (const p of paths) {
     // @ts-ignore
     if (fs.existsSync(/*turbopackIgnore: true*/ p)) return p;
   }
   return undefined;
+}
+
+async function launchBrowser() {
+  const localPath = getLocalChromeExecutablePath();
+  if (localPath) {
+    return puppeteer.launch({
+      executablePath: localPath,
+      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      headless: true,
+    });
+  }
+
+  // Serverless / Linux production fallback (Vercel) using @sparticuz/chromium
+  const chromium = (await import('@sparticuz/chromium')).default;
+  const executablePath = await chromium.executablePath();
+  return puppeteer.launch({
+    args: chromium.args,
+    executablePath,
+    headless: true,
+  });
 }
 
 // Indonesian Terbilang helper
@@ -134,7 +163,9 @@ function registerHelpers() {
 
   handlebars.registerHelper('nl2br', function (text) {
     if (!text) return '';
-    return new handlebars.SafeString(String(text).replace(/\r?\n/g, '<br/>'));
+    return new handlebars.SafeString(
+      handlebars.escapeExpression(String(text)).replace(/\r?\n/g, '<br/>')
+    );
   });
 
   helpersRegistered = true;
@@ -282,25 +313,25 @@ export async function POST(req: Request) {
     const template = handlebars.compile(templateHtml);
     const htmlContent = template(data);
 
-    // Launch puppeteer
-    const executablePath = getChromeExecutablePath();
-    const browser = await puppeteer.launch({
-      executablePath,
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
-      headless: true,
-    });
+    // Launch puppeteer (local Chrome/Edge in dev, @sparticuz/chromium on Vercel)
+    let browser;
+    let pdfBuffer;
+    try {
+      browser = await launchBrowser();
+      const page = await browser.newPage();
+      await page.setContent(htmlContent, { waitUntil: 'domcontentloaded' });
 
-    const page = await browser.newPage();
-    await page.setContent(htmlContent, { waitUntil: 'domcontentloaded' });
-    
-    // Generate PDF with standard A4 margins matching Word
-    const pdfBuffer = await page.pdf({
-      format: 'A4',
-      printBackground: true,
-      margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' }
-    });
-
-    await browser.close();
+      // Generate PDF with standard A4 margins matching Word
+      pdfBuffer = await page.pdf({
+        format: 'A4',
+        printBackground: true,
+        margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' }
+      });
+    } finally {
+      if (browser) {
+        await browser.close();
+      }
+    }
 
     // Return PDF to client
     const safeDocNumber = (data.docNumber || 'doc').replace(/[\/\\:*?"<>|]/g, '_');
