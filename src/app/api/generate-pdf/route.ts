@@ -192,6 +192,7 @@ export async function POST(req: Request) {
       includeLeadTime: body?.includeLeadTime !== undefined ? Boolean(body.includeLeadTime) : Boolean(body?.leadTime && body.leadTime.trim()),
       poNumber: '',
       terbilang: '',
+      pph23: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: body?.baType || 'PENYELESAIAN',
@@ -220,6 +221,15 @@ export async function POST(req: Request) {
     }
     
     const data: any = { ...parsedData.data };
+
+    if (data.pph23 && data.pph23 > 0) {
+      const itemsSum = Array.isArray(data.items)
+        ? data.items.reduce((acc: number, it: any) => acc + (Number(it.subTotal) || 0), 0)
+        : 0;
+      data.subTotalAmount = itemsSum > 0 ? itemsSum : (data.totalAmount + data.pph23);
+    } else {
+      data.subTotalAmount = data.totalAmount;
+    }
 
     // Auto-parse multiline specifications into row-by-row specs if subComponents is empty
     if (data.docType === 'PENAWARAN' && Array.isArray(data.items)) {

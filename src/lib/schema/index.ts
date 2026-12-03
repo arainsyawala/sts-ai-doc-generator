@@ -54,6 +54,7 @@ export const ExtractedDocumentSchema = z.object({
   // Invoice & General metadata fields
   poNumber: z.string(),
   terbilang: z.string(),
+  pph23: z.number(),
   downPayment: z.number(),
   remainingPayment: z.number(),
 

@@ -192,6 +192,7 @@ CRITICAL RULES FOR EXTRACTION:
 
 3. PRICING & TOTAL AMOUNT:
    - Sum all item prices accurately into 'totalAmount' (e.g. 5.750.000).
+   - 'pph23': Default to 0. If a Purchase Order (PO) explicitly specifies a PPh 23 tax deduction (e.g. "PPh 23: 180.000"), populate 'pph23' with that deduction amount and set 'totalAmount' to the net total after subtracting PPh 23 (e.g. 8.820.000).
    - 'terbilang': Indonesian words for the total (e.g. "Lima Juta Tujuh Ratus Lima Puluh Ribu Rupiah").
 
 4. OCR & COLLOQUIAL DECODING:

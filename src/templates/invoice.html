@@ -295,14 +295,14 @@
         <td class="col-desc text-center">Sub Total</td>
         <td class="col-qty"></td>
         <td class="col-price"></td>
-        <td class="col-amount border-cell">{{formatRupiah totalAmount}}</td>
+        <td class="col-amount border-cell">{{#if subTotalAmount}}{{formatRupiah subTotalAmount}}{{else}}{{formatRupiah totalAmount}}{{/if}}</td>
       </tr>
       <tr>
         <td class="col-no"></td>
-        <td class="col-desc"></td>
+        <td class="col-desc text-center">{{#if pph23}}PPh 23{{/if}}</td>
         <td class="col-qty"></td>
         <td class="col-price"></td>
-        <td class="col-amount border-cell text-center">-</td>
+        <td class="col-amount border-cell text-center">{{#if pph23}}- {{formatRupiah pph23}}{{else}}-{{/if}}</td>
       </tr>
       <!-- Total Pembayaran -->
       <tr class="total-row">
