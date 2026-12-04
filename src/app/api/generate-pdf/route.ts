@@ -224,6 +224,9 @@ export async function POST(req: Request) {
       poNumber: '',
       terbilang: '',
       pph23: 0,
+      invoicePaymentMode: body?.invoicePaymentMode || (body?.isDpInvoice ? 'DP' : 'NORMAL'),
+      isDpInvoice: false,
+      dpPercent: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: body?.baType || 'PENYELESAIAN',
@@ -253,13 +256,55 @@ export async function POST(req: Request) {
     
     const data: any = { ...parsedData.data };
 
-    if (data.pph23 && data.pph23 > 0) {
-      const itemsSum = Array.isArray(data.items)
-        ? data.items.reduce((acc: number, it: any) => acc + (Number(it.subTotal) || 0), 0)
-        : 0;
+    const itemsSum = Array.isArray(data.items)
+      ? data.items.reduce((acc: number, it: any) => acc + (Number(it.subTotal) || 0), 0)
+      : 0;
+
+    if (data.docType === 'INVOICE') {
+      const mode = data.invoicePaymentMode || (data.isDpInvoice ? 'DP' : 'NORMAL');
+      const baseSubTotal = itemsSum > 0 ? itemsSum : data.totalAmount;
+      const effectiveDpPercent = data.dpPercent && data.dpPercent > 0 ? data.dpPercent : 40;
+      const dpAmount =
+        data.downPayment && data.downPayment > 0
+          ? data.downPayment
+          : Math.round(baseSubTotal * (effectiveDpPercent / 100));
+      const remAmount =
+        data.remainingPayment && data.remainingPayment > 0
+          ? data.remainingPayment
+          : Math.max(0, baseSubTotal - dpAmount);
+
+      if (mode === 'DP') {
+        data.isDpInvoice = true;
+        data.isPelunasanInvoice = false;
+        data.subTotalAmount = baseSubTotal;
+        data.dpAmount = dpAmount;
+        data.dpLabel = `DP ${effectiveDpPercent}%`;
+        data.payableAmount = dpAmount;
+      } else if (mode === 'PELUNASAN') {
+        data.isDpInvoice = false;
+        data.isPelunasanInvoice = true;
+        data.subTotalAmount = baseSubTotal;
+        data.dpAmount = dpAmount;
+        data.dpLabel = `DP ${effectiveDpPercent} %`;
+        data.remainingAmount = remAmount;
+        data.payableAmount = remAmount;
+      } else if (data.pph23 && data.pph23 > 0) {
+        data.isDpInvoice = false;
+        data.isPelunasanInvoice = false;
+        data.subTotalAmount = itemsSum > 0 ? itemsSum : (data.totalAmount + data.pph23);
+        data.payableAmount = data.totalAmount;
+      } else {
+        data.isDpInvoice = false;
+        data.isPelunasanInvoice = false;
+        data.subTotalAmount = data.totalAmount;
+        data.payableAmount = data.totalAmount;
+      }
+    } else if (data.pph23 && data.pph23 > 0) {
       data.subTotalAmount = itemsSum > 0 ? itemsSum : (data.totalAmount + data.pph23);
+      data.payableAmount = data.totalAmount;
     } else {
       data.subTotalAmount = data.totalAmount;
+      data.payableAmount = data.totalAmount;
     }
 
     // Auto-parse multiline specifications into row-by-row specs if subComponents is empty

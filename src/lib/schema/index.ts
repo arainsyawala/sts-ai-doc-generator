@@ -55,6 +55,9 @@ export const ExtractedDocumentSchema = z.object({
   poNumber: z.string(),
   terbilang: z.string(),
   pph23: z.number(),
+  invoicePaymentMode: z.enum(['NORMAL', 'DP', 'PELUNASAN']),
+  isDpInvoice: z.boolean(),
+  dpPercent: z.number(),
   downPayment: z.number(),
   remainingPayment: z.number(),
 

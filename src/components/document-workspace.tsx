@@ -96,6 +96,9 @@ export function DocumentWorkspace() {
       poNumber: "",
       terbilang: "",
       pph23: 0,
+      invoicePaymentMode: "NORMAL",
+      isDpInvoice: false,
+      dpPercent: 0,
       downPayment: 0,
       remainingPayment: 0,
       baType: "PENYELESAIAN",
@@ -118,7 +121,46 @@ export function DocumentWorkspace() {
   const docNumber = form.watch("docNumber");
   const totalAmount = form.watch("totalAmount");
   const pph23 = form.watch("pph23");
+  const invoicePaymentMode = form.watch("invoicePaymentMode") || "NORMAL";
+  const isDpInvoice = form.watch("isDpInvoice");
+  const dpPercent = form.watch("dpPercent");
+  const downPayment = form.watch("downPayment");
+  const remainingPayment = form.watch("remainingPayment");
   const baType = form.watch("baType");
+
+  const getBaseInvoiceTotal = () => {
+    const items = form.getValues("items") || [];
+    const itemsSum = items.reduce((acc, it) => acc + (Number(it.subTotal) || 0), 0);
+    return itemsSum > 0 ? itemsSum : Number(form.getValues("totalAmount")) || 0;
+  };
+
+  const applyInvoicePaymentMode = (mode: "NORMAL" | "DP" | "PELUNASAN", percentOverride?: number) => {
+    form.setValue("invoicePaymentMode", mode, { shouldDirty: true });
+    form.setValue("isDpInvoice", mode === "DP", { shouldDirty: true });
+
+    if (mode === "NORMAL") {
+      form.setValue("dpPercent", 0, { shouldDirty: true });
+      form.setValue("downPayment", 0, { shouldDirty: true });
+      form.setValue("remainingPayment", 0, { shouldDirty: true });
+      return;
+    }
+
+    const currentPct = Number(form.getValues("dpPercent"));
+    const effectivePct =
+      percentOverride !== undefined
+        ? percentOverride
+        : currentPct > 0
+        ? currentPct
+        : 40;
+    const baseTotal = getBaseInvoiceTotal();
+    const dpAmount = Math.round(baseTotal * (effectivePct / 100));
+    const remAmount = Math.max(0, baseTotal - dpAmount);
+
+    form.setValue("dpPercent", effectivePct, { shouldDirty: true });
+    form.setValue("downPayment", dpAmount, { shouldDirty: true });
+    form.setValue("remainingPayment", remAmount, { shouldDirty: true });
+    form.setValue("terbilang", "", { shouldDirty: true });
+  };
 
   const toggleExpand = (index: number) => {
     setExpandedItems((prev) => ({ ...prev, [index]: !prev[index] }));
@@ -308,6 +350,9 @@ export function DocumentWorkspace() {
       form.reset({
         clientAddress: "",
         pph23: 0,
+        invoicePaymentMode: "NORMAL",
+        isDpInvoice: false,
+        dpPercent: 0,
         baType: "PENYELESAIAN",
         baCompletionDate: "",
         baDpPercent: "",
@@ -640,14 +685,34 @@ export function DocumentWorkspace() {
                   <span className="text-slate-500">Jumlah Item</span>
                   <span className="font-semibold text-slate-800 tabular-nums">{fields.length} Item</span>
                 </div>
-                {docType === "INVOICE" && Number(pph23) > 0 && (
+                {docType === "INVOICE" && Number(pph23) > 0 && invoicePaymentMode === "NORMAL" && (
                   <div className="flex justify-between gap-2 text-amber-700">
                     <span>Potongan PPh 23</span>
                     <span className="font-semibold tabular-nums">- {formatIdr(pph23)}</span>
                   </div>
                 )}
+                {docType === "INVOICE" && invoicePaymentMode === "DP" && (
+                  <div className="flex justify-between gap-2 text-[#1f4e79]">
+                    <span>Tagihan DP ({dpPercent || 40}%)</span>
+                    <span className="font-semibold tabular-nums">{formatIdr(downPayment)}</span>
+                  </div>
+                )}
+                {docType === "INVOICE" && invoicePaymentMode === "PELUNASAN" && (
+                  <>
+                    <div className="flex justify-between gap-2 text-slate-600">
+                      <span>Potongan DP ({dpPercent || 40}%)</span>
+                      <span className="font-semibold tabular-nums">- {formatIdr(downPayment)}</span>
+                    </div>
+                    <div className="flex justify-between gap-2 text-[#1f4e79]">
+                      <span>Sisa Total</span>
+                      <span className="font-semibold tabular-nums">{formatIdr(remainingPayment)}</span>
+                    </div>
+                  </>
+                )}
                 <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline gap-2">
-                  <span className="font-semibold text-slate-700">Grand Total</span>
+                  <span className="font-semibold text-slate-700">
+                    {docType === "INVOICE" && invoicePaymentMode !== "NORMAL" ? "Total PO" : "Grand Total"}
+                  </span>
                   <span className="text-base font-bold text-[#1f4e79] tabular-nums">
                     {formatIdr(totalAmount)}
                   </span>
@@ -962,13 +1027,147 @@ export function DocumentWorkspace() {
 
                 {docType === "INVOICE" && (
                   <section className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1f4e79] text-[11px] font-bold text-white">
-                        2
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1f4e79] text-[11px] font-bold text-white">
+                          2
+                        </span>
+                        <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                          Detail Khusus Invoice
+                        </h2>
+                      </div>
+                      <span
+                        className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
+                          invoicePaymentMode === "NORMAL"
+                            ? "bg-slate-200/80 text-slate-700"
+                            : "bg-blue-100 text-[#1f4e79]"
+                        }`}
+                      >
+                        {invoicePaymentMode === "DP"
+                          ? `Tagih DP ${dpPercent || 40}%`
+                          : invoicePaymentMode === "PELUNASAN"
+                          ? `Pelunasan (Sisa Total)`
+                          : "Invoice Normal (100%)"}
                       </span>
-                      <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        Detail Khusus Invoice
-                      </h2>
+                    </div>
+
+                    {/* 3-Mode Jenis Pembayaran Invoice */}
+                    <div className="bg-white border border-slate-200 rounded-md p-3 space-y-3">
+                      <div className="space-y-1.5">
+                        <Label className="text-[11px] font-semibold text-slate-700">
+                          Jenis Tagihan Invoice
+                        </Label>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 rounded-lg bg-slate-100 p-1">
+                          {[
+                            { value: "NORMAL" as const, label: "Normal / Full (100%)" },
+                            { value: "DP" as const, label: "Invoice DP (Tagih DP)" },
+                            { value: "PELUNASAN" as const, label: "Pelunasan (Sisa Total)" },
+                          ].map((opt) => {
+                            const active = invoicePaymentMode === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => applyInvoicePaymentMode(opt.value)}
+                                className={`py-1.5 px-2.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                                  active
+                                    ? "bg-white text-[#1f4e79] shadow-xs ring-1 ring-slate-200"
+                                    : "text-slate-600 hover:text-slate-900"
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {invoicePaymentMode !== "NORMAL" && (
+                        <div className="space-y-3 pt-2 border-t border-slate-100">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] text-slate-600">
+                              {invoicePaymentMode === "DP"
+                                ? "Menagih uang muka (DP) sebesar persentase dari Total PO."
+                                : "Menagih sisa pelunasan setelah dikurangi DP yang sudah dibayar."}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {[30, 40, 50].map((pct) => (
+                                <button
+                                  key={pct}
+                                  type="button"
+                                  onClick={() => applyInvoicePaymentMode(invoicePaymentMode, pct)}
+                                  className={`px-2 py-1 rounded text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                    Number(dpPercent) === pct
+                                      ? "bg-[#1f4e79] text-white border-[#1f4e79]"
+                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                                  }`}
+                                >
+                                  {pct}%
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div className="space-y-1">
+                              <Label htmlFor="dpPercentInput" className="text-[11px] font-semibold text-slate-700">
+                                Persentase DP (%)
+                              </Label>
+                              <Input
+                                id="dpPercentInput"
+                                type="number"
+                                min={1}
+                                max={100}
+                                value={dpPercent || ""}
+                                onChange={(e) => {
+                                  const val = parseFloat(e.target.value);
+                                  applyInvoicePaymentMode(invoicePaymentMode, Number.isNaN(val) ? 0 : val);
+                                }}
+                                placeholder="40"
+                                className="h-8 text-xs bg-white tabular-nums"
+                              />
+                            </div>
+                            <div
+                              className={`rounded px-3 py-1.5 flex flex-col justify-center border ${
+                                invoicePaymentMode === "DP"
+                                  ? "bg-blue-50/80 border-blue-200"
+                                  : "bg-slate-50 border-slate-200"
+                              }`}
+                            >
+                              <span className="text-[11px] text-slate-600">
+                                {invoicePaymentMode === "DP"
+                                  ? `Tagihan DP (${dpPercent || 40}%)`
+                                  : `Potongan DP (${dpPercent || 40}%)`}
+                              </span>
+                              <span
+                                className={`text-sm font-bold tabular-nums ${
+                                  invoicePaymentMode === "DP" ? "text-[#1f4e79]" : "text-slate-800"
+                                }`}
+                              >
+                                {invoicePaymentMode === "PELUNASAN" ? `- ${formatIdr(downPayment)}` : formatIdr(downPayment)}
+                              </span>
+                            </div>
+                            <div
+                              className={`rounded px-3 py-1.5 flex flex-col justify-center border ${
+                                invoicePaymentMode === "PELUNASAN"
+                                  ? "bg-blue-50/80 border-blue-200"
+                                  : "bg-slate-50 border-slate-200"
+                              }`}
+                            >
+                              <span className="text-[11px] text-slate-600">
+                                {invoicePaymentMode === "PELUNASAN" ? "Sisa Total (Ditagih)" : "Sisa Pelunasan"}
+                              </span>
+                              <span
+                                className={`text-sm font-bold tabular-nums ${
+                                  invoicePaymentMode === "PELUNASAN" ? "text-[#1f4e79]" : "text-slate-800"
+                                }`}
+                              >
+                                {formatIdr(remainingPayment)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
