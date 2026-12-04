@@ -130,7 +130,7 @@
       margin-top: 2px;
     }
     .fill-space {
-      height: 140px;
+      height: 105px;
     }
     .border-cell {
       border: 1px solid #000 !important;
@@ -179,7 +179,7 @@
     }
     /* Sized specifically for physical Materai 10.000 + wet signature */
     .materai-space {
-      height: 60px;
+      height: 95px;
       width: 100%;
     }
     .sig-name {
@@ -201,7 +201,7 @@
 
   <!-- Title -->
   <div class="invoice-title-block">
-    <div class="invoice-title">INVOICE</div>
+    <div class="invoice-title">INVOICE{{#if isDpInvoice}} DP{{/if}}</div>
     <div class="invoice-number">NO. :{{docNumber}}</div>
   </div>
 
@@ -289,6 +289,56 @@
         <td class="col-amount"></td>
       </tr>
 
+      {{#if isDpInvoice}}
+      <!-- Sub Total & DP Rows -->
+      <tr>
+        <td class="col-no"></td>
+        <td class="col-desc text-center">Sub Total</td>
+        <td class="col-qty"></td>
+        <td class="col-price"></td>
+        <td class="col-amount border-cell">{{formatRupiah subTotalAmount}}</td>
+      </tr>
+      <tr>
+        <td class="col-no"></td>
+        <td class="col-desc text-center text-bold">{{dpLabel}}</td>
+        <td class="col-qty"></td>
+        <td class="col-price"></td>
+        <td class="col-amount border-cell text-bold">{{formatRupiah dpAmount}}</td>
+      </tr>
+      <!-- Total Pembayaran DP -->
+      <tr class="total-row">
+        <td colspan="4" class="text-right text-bold" style="padding-right: 15px;">Total Pembayaran ({{dpLabel}})</td>
+        <td class="col-amount border-cell text-bold">{{formatRupiah payableAmount}}</td>
+      </tr>
+      {{else if isPelunasanInvoice}}
+      <!-- Sub Total, DP Deduction & Sisa Total Rows -->
+      <tr>
+        <td class="col-no"></td>
+        <td class="col-desc text-center">Sub Total</td>
+        <td class="col-qty"></td>
+        <td class="col-price"></td>
+        <td class="col-amount border-cell">{{formatRupiah subTotalAmount}}</td>
+      </tr>
+      <tr>
+        <td class="col-no"></td>
+        <td class="col-desc text-center">{{dpLabel}}</td>
+        <td class="col-qty"></td>
+        <td class="col-price"></td>
+        <td class="col-amount border-cell">-{{formatRupiah dpAmount}}</td>
+      </tr>
+      <tr>
+        <td class="col-no"></td>
+        <td class="col-desc text-center">Sisa Total</td>
+        <td class="col-qty"></td>
+        <td class="col-price"></td>
+        <td class="col-amount border-cell">{{formatRupiah remainingAmount}}</td>
+      </tr>
+      <!-- Sisa Total Bold Row -->
+      <tr class="total-row">
+        <td colspan="4" class="text-right text-bold" style="padding-right: 15px;">Sisa Total</td>
+        <td class="col-amount border-cell text-bold">{{formatRupiah payableAmount}}</td>
+      </tr>
+      {{else}}
       <!-- Sub Total Row -->
       <tr>
         <td class="col-no"></td>
@@ -309,13 +359,20 @@
         <td colspan="4" class="text-right text-bold" style="padding-right: 15px;">Total Pembayaran</td>
         <td class="col-amount border-cell text-bold">{{formatRupiah totalAmount}}</td>
       </tr>
+      {{/if}}
     </tbody>
   </table>
 
   <!-- Terbilang: directly under table -->
   <div class="terbilang-block">
     <span class="terbilang-title">Terbilang :</span>
+    {{#if isDpInvoice}}
+    <span class="terbilang-text"># {{#if terbilang}}{{terbilang}}{{else}}{{terbilangHelper payableAmount}}{{/if}} #</span>
+    {{else if isPelunasanInvoice}}
+    <span class="terbilang-text"># {{#if terbilang}}{{terbilang}}{{else}}{{terbilangHelper payableAmount}}{{/if}} #</span>
+    {{else}}
     <span class="terbilang-text"># {{#if terbilang}}{{terbilang}}{{else}}{{terbilangHelper totalAmount}}{{/if}} #</span>
+    {{/if}}
   </div>
 
   <!-- Footer Bank & Signature -->
